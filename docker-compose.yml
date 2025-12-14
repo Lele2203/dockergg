@@ -1,0 +1,38 @@
+version: '3.8'
+services:
+  # Container 1: Chứa code Laravel (dùng Dockerfile của bạn)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dockergg-laravel
+    container_name: dockergg-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    ports:
+      - "80:80"
+    volumes:
+      - ./:/var/www/html
+    networks:
+      - laravel-network
+    depends_on:
+      - db
+
+  # Container 2: Chứa MySQL
+  db:
+    image: mysql:8.0
+    container_name: dockergg-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: laravel_db
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: root
+      MYSQL_USER: laravel_user
+    ports:
+      - "3306:3306" # Mở port này để bạn dùng Navicat/DBeaver kết nối vào được
+    networks:
+      - laravel-network
+
+networks:
+  laravel-network:
+    driver: bridge
